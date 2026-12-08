@@ -61,7 +61,7 @@ def _tool_inputs_from(state: EvaluationState) -> tuple[dict[str, Any], dict[str,
     )
 
 
-def _assistant_payload(state: EvaluationState) -> dict[str, Any]:
+def _assistant_payload(state: EvaluationState, schema: dict[str, Any] | None = None) -> dict[str, Any]:
     """What the model sees: the claim telemetry plus the deterministic signals.
 
     PHI is excluded here as well as upstream: no clinical text, document body or
@@ -70,7 +70,7 @@ def _assistant_payload(state: EvaluationState) -> dict[str, Any]:
     """
     signals = state.get("signals") or {}
     limits = state.get("limits") or {}
-    return {
+    payload: dict[str, Any] = {
         "claim_id": state.get("claim_id"),
         "incident": state.get("incident") or {},
         "policy": state.get("policy") or {},
@@ -93,6 +93,9 @@ def _assistant_payload(state: EvaluationState) -> dict[str, Any]:
             "allowed_claim_types": limits.get("allowed_claim_types"),
         },
     }
+    if schema is not None:
+        payload["output_json_schema"] = schema
+    return payload
 
 
 def build_graph(tools: FraudTools, client: ChatClient):
@@ -160,7 +163,7 @@ def build_graph(tools: FraudTools, client: ChatClient):
         verdict = assess_with_tools(
             client,
             system_prompt=prompt,
-            user_payload=_assistant_payload(state),
+            user_payload=_assistant_payload(state, schema),
             tool_specs=TOOL_SPECS,
             executor=lambda name, arguments: execute_tool(tools, name, arguments),
             schema=schema,

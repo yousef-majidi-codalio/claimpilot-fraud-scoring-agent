@@ -91,7 +91,7 @@ class ClaimEvaluationRequest(BaseModel):
     policy: Policy = Field(default_factory=Policy)
     photos: list[Photo] = Field(default_factory=list)
     line_items: list[LineItem] = Field(default_factory=list)
-    phi_present: bool = False
+    phi_present: bool | None = False
     claim_amount: float | None = None
     document_confidence: float | None = None
     extraction_variance: float | None = None
