@@ -1,0 +1,154 @@
+{
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "required": [
+    "claim_id",
+    "composite_score",
+    "risk_tier",
+    "stp_recommendation",
+    "stp_disqualification_reasons",
+    "explainability_flags",
+    "feature_contributions",
+    "evaluation_summary",
+    "recommended_action"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "description": "Unique identifier of the evaluated claim."
+    },
+    "risk_tier": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string",
+      "description": "Risk categorization: low (0-29), medium (30-69), high (70-100)."
+    },
+    "composite_score": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 0,
+      "description": "Aggregated predictive fraud risk score from 0 (lowest risk) to 100 (highest risk)."
+    },
+    "evaluation_summary": {
+      "type": "string",
+      "description": "Concise forensic summary detailing rationale for assigned score and tier."
+    },
+    "recommended_action": {
+      "enum": [
+        "auto_approve",
+        "route_to_adjuster",
+        "refer_to_siu"
+      ],
+      "type": "string",
+      "description": "Operational routing instruction for the ClaimPilot orchestration pipeline."
+    },
+    "stp_recommendation": {
+      "enum": [
+        "stp_eligible",
+        "manual_review_required",
+        "siu_escalation_recommended"
+      ],
+      "type": "string",
+      "description": "Straight-Through Processing workflow recommendation based on policy thresholds and fraud signals."
+    },
+    "explainability_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "evidence"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "EXIF_TIMESTAMP_ANOMALY",
+              "EXIF_LOCATION_ANOMALY",
+              "DUPLICATE_PHOTO_MATCH",
+              "LABOR_RATE_INFLATED",
+              "ESTIMATE_MATH_MISMATCH",
+              "RECENT_POLICY_INCEPTION",
+              "HIGH_LOSS_FREQUENCY",
+              "PRIOR_SIU_FLAG",
+              "VIN_MISMATCH",
+              "LOW_EXTRACTION_CONFIDENCE",
+              "BODILY_INJURY_PHI_PRESENT",
+              "CLAIM_AMOUNT_EXCEEDS_THRESHOLD",
+              "NARRATIVE_DAMAGE_CONTRADICTION"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "description": "Structured forensic anomalies and explainability signals discovered during evaluation."
+    },
+    "feature_contributions": {
+      "type": "object",
+      "required": [
+        "photo_metadata_score",
+        "duplicate_hash_score",
+        "estimate_heuristic_score",
+        "policy_history_score",
+        "narrative_consistency_score"
+      ],
+      "properties": {
+        "duplicate_hash_score": {
+          "type": "number",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "Sub-score evaluating cross-claim perceptual hash collisions on damage photos."
+        },
+        "photo_metadata_score": {
+          "type": "number",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "Sub-score evaluating EXIF temporal and spatial alignment with reported incident."
+        },
+        "policy_history_score": {
+          "type": "number",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "Sub-score evaluating policy inception proximity, claim frequency, and loss history."
+        },
+        "estimate_heuristic_score": {
+          "type": "number",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "Sub-score evaluating labor rates against regional benchmarks and part overlap."
+        },
+        "narrative_consistency_score": {
+          "type": "number",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "Sub-score evaluating incident narrative semantics versus documented physical vehicle damage."
+        }
+      }
+    },
+    "stp_disqualification_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Explicit list of STP boundary criteria breached, if disqualified."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "slug": "fraud-scoring-agent",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "command": "pip install -r requirements.txt"
+  },
+  "test": {
+    "command": "python -m pytest -q"
+  },
+  "quality": {
+    "command": "ruff check ."
+  },
+  "processes": [
+    {
+      "name": "web",
+      "command": "python app.py",
+      "port": 8000,
+      "reachable": "private",
+      "health_check_path": "/health"
+    }
+  ],
+  "needs": [
+    { "hosting": "postgres" }
+  ],
+  "talks_to": [
+    { "service": "main-app", "env": "MAIN_APP_URL" }
+  ]
+}

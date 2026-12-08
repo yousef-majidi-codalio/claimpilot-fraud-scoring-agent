@@ -1,0 +1,19 @@
+# Secrets and local state — never committed.
+.env
+.env.*
+!.env.example
+
+# Python virtualenvs and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# Logs
+*.log
